@@ -1,6 +1,6 @@
 # branch-checker
 
-A simple CLI tool for developers that checks branch/release drift across environments:
+A simple CLI tool that checks drift across environments:
 
 - **Development**: `master` (or `main`)
 - **QA**: `qa`
@@ -10,8 +10,8 @@ It compares **development ↔ QA**, and **QA ↔ production**, across multiple G
 
 ## What does it do?
 
-- Compares `HEAD_BRANCH` (development) ↔ `BASE_BRANCH` (QA)
-- Compares `BASE_BRANCH` (QA) ↔ production (latest release tag)
+- Compares **development → QA** (`--head` → `--base`)
+- Compares **QA → production** (`--base` → latest release tag)
 - Displays last commit and release dates
 - Suggests the next action to take for each repository
 
@@ -34,7 +34,9 @@ npx @arieldrio/branch-checker --token=GITHUB_TOKEN
 ]
 ```
 
-- A GitHub token with `repo` access, either passed via the `--token` flag or set in a `.env` file.
+- A GitHub token (PAT), either passed via the `--token` flag or set in a `.env` file as `GITHUB_TOKEN`.
+  - For public repos, minimal scopes are usually sufficient (e.g. `public_repo`).
+  - For private repos, you’ll need access to those repos.
 
 ## Usage
 
@@ -49,7 +51,7 @@ npx @arieldrio/branch-checker --token=ghp_your_token
 | `--token` | GitHub personal access token | Required (or via `.env`) |
 | `--mode` | Which comparison to run: `dev-qa`, `qa-prod`, or `both` | `both` |
 | `--head` | Development branch name (e.g. `master` or `main`) | `main` |
-| `--base` | Base branch name (defaults to `qa`) | `qa` |
+| `--base` | QA branch name (often `qa`) | `qa` |
 | `--commits` | Include commit list and compare URL per comparison in console output | off |
 
 ### `--mode`
@@ -94,22 +96,16 @@ Example output with `--commits`:
 Example output without `--commits` (default):
 
 ```
-📘 comm-voice-service:
-  master → qa: ✅ up to date — last commit dates: master: 5/16/2025, qa: 5/16/2025
-  qa → prod: 📦 qa is 30 commits ahead of production (v1.0.35) — last prod release: 4/16/2025
+📘 softphone:
+  main → qa: ✅ up to date — last commit dates: main: 5/16/2026, qa: 5/16/2026
+  qa → prod: 📦 qa is 2 commits ahead of production (v0.0.1) — last prod release: 5/10/2026
 📌 Action: Ready to release
 
 
-📘 comm-conversation-service:
-  master → qa: 🔄 master is 0 ahead / 15 behind qa — last commit dates: master: 5/9/2025, qa: 5/19/2025
-  qa → prod: 📦 qa is 5 commits ahead of production (v1.0.10) — last prod release: 4/4/2025
-📌 Action: Merge QA into master
-
-
-📘 merge-webapp:
-  master → qa: ⚠️ divergent — master is 37 ahead / 10 behind qa — last commit dates: master: 5/15/2025, qa: 5/19/2025
-  qa → prod: 📦 qa is 1 commits ahead of production (v1.5.1) — last prod release: 5/2/2025
-📌 Action: Resolve divergence
+📘 chat:
+  main → qa: 🔄 main is 0 ahead / 3 behind qa — last commit dates: main: 5/18/2026, qa: 5/20/2026
+  qa → prod: ✅ qa is up to date with production (v0.0.2) — last prod release: 5/12/2026
+📌 Action: Merge QA into main
 ```
 
 ## CSV Output
@@ -133,7 +129,7 @@ The report is written to `output/branch-report-YYYY-MM-DD.csv` in the project ro
 | Column | Description |
 |---|---|
 | `repo_name` | Repository name |
-| `state_of_comparison` | Comparison direction and state (e.g. `master→qa: divergent`, `qa→prod: up to date (v1.0.35)`) |
+| `state_of_comparison` | Comparison direction and state (e.g. `main→qa: divergent`, `qa→prod: up to date (v1.0.35)`) |
 | `commit_comparison` | Commits ahead/behind (e.g. `3 ahead / 2 behind`) |
 | `commit_details` | Last commit or release dates |
 | `action` | Recommended action (populated on the relevant comparison row) |
