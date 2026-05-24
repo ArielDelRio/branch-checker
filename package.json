@@ -1,0 +1,27 @@
+{
+  "name": "@arieldrio/branch-checker",
+  "version": "1.0.8",
+  "description": "CLI tool to compare branches across GitHub repositories.",
+  "main": "index.js",
+  "bin": {
+    "branch-checker": "index.js"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "lint": "eslint .",
+    "release:patch": "npm version patch",
+    "release:minor": "npm version minor",
+    "release:major": "npm version major"
+  },
+  "dependencies": {
+    "axios": "^1.9.0",
+    "chalk": "^4.1.2",
+    "dotenv": "^16.5.0",
+    "minimist": "^1.2.8"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.27.0",
+    "eslint": "^9.27.0",
+    "globals": "^16.1.0"
+  }
+}
